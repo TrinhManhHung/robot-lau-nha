@@ -9,3 +9,6 @@ void mqttInit(void (*onCommand)());
 void mqttUpdate();
 
 bool mqttConnected();
+
+// Robot tu ket thuc task hien tai (vd: pin yeu phai ve dock) -> bao COMPLETED len backend
+void mqttFinishTask();

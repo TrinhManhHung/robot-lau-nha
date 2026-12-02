@@ -144,7 +144,7 @@
 #define BATT_SAMPLES        16      // so mau ADC lay trung binh moi lan doc
 #define BATT_INTERVAL_MS    200
 #define BATT_FILTER_ALPHA   0.1f    // 0..1, nho hon = muot hon nhung cham hon
-#define BATT_LOW_PERCENT    15
+#define BATT_LOW_PERCENT    15      // dang AUTO ma pin duoi muc nay -> tu ve dock
 
 // ============================================================
 //  NGUONG TRANH VAT CAN (cm)
@@ -181,15 +181,16 @@
 // ============================================================
 //  VE DOCK (theo den hong ngoai cua dock)
 // ============================================================
-// LUU Y: LED IR o dock PHAI phat dieu che 38 kHz theo tung CUM (vd: ma NEC lap lai, hoac
-// 38 kHz bat ~600 us / tat ~600 us). VS1838B KHONG nhan LED sang lien tuc (khong dieu che),
-// va se tu "tat" neu song mang 38 kHz phat lien tuc khong ngat quang.
+// Dock co 2 LED IR nhap nhay LUAN PHIEN (xem dock_ir_beacon.ino):
+//   LED XA  (manh): cum ngan ~600 us  -> robot thay tu xa, di theo huong dock
+//   LED GAN (yeu) : cum dai ~1500 us -> chi thay khi sat dock -> vat can phia truoc LA DOCK
+// Thay LED GAN + gap vat can -> dung lai (khong ne).
 // Nen boc mat thu bang ong (ong hut / vo but den) huong ra truoc de robot chi thay dock khi nhin thang.
 
-// Moi cua so DOCK_IR_WINDOW_MS phai co it nhat DOCK_IR_MIN_EDGES xung thi coi la thay dock (loc nhieu)
+// Moi cua so DOCK_IR_WINDOW_MS phai co it nhat DOCK_IR_MIN_EDGES cum thi coi la thay LED (loc nhieu)
 #define DOCK_IR_WINDOW_MS   100
 #define DOCK_IR_MIN_EDGES   3
-// Mat tin hieu lau hon thoi gian nay moi coi la mat dock
+// Mat tin hieu lau hon thoi gian nay moi coi la mat
 #define DOCK_IR_HOLD_MS     300
 
 // Tim dock: quay tai cho LIEN TUC voi toc do nay (cham hon SPEED_TURN de khong quay lo dock).

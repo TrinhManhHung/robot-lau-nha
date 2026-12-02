@@ -30,31 +30,48 @@ uint8_t cliffHits = 0;
 uint32_t cliffLastActiveMs = 0;
 
 // --- IR dock (VS1838B) ---
-// Ngat dem so xung xuong (OUT keo LOW khi nhan cum 38 kHz). loop() dem moi cua so de loc nhieu.
-volatile uint32_t irEdges = 0;
-uint32_t irWindowStartMs = 0;
-uint32_t irLastSeenMs = 0;
-bool irSeen = false;
-bool irSeenLogged = false;
+// OUT keo LOW khi bat dau 1 cum 38 kHz. Do khoang cach giua 2 lan bat dau cum de biet LED nao:
+//   cu 1200 us 1 cum = LED XA, cu 3000 us 1 cum = LED GAN.
+// (Khong do do dai cum vi tin hieu yeu lam cum ngan lai -> doan nham LED.)
+volatile uint32_t irLastFallUs = 0;
+volatile uint32_t irFarPulses = 0;
+volatile uint32_t irNearPulses = 0;
 
-void ARDUINO_ISR_ATTR onIrEdge() {
-  irEdges++;
+uint32_t irWindowStartMs = 0;
+uint32_t irFarLastMs = 0, irNearLastMs = 0;
+bool irFar = false, irNear = false;
+bool irFarLogged = false, irNearLogged = false;
+
+void ARDUINO_ISR_ATTR onIrFall() {
+  uint32_t now = micros();
+  uint32_t period = now - irLastFallUs;   // tu dau cum truoc toi dau cum nay
+  irLastFallUs = now;
+  if (period >= 800 && period < 2000)       irFarPulses++;   // ~1200 us
+  else if (period >= 2000 && period < 4500) irNearPulses++;  // ~3000 us
 }
 
 void updateDockIr(uint32_t now) {
+  // Moi cua so: du DOCK_IR_MIN_EDGES cum thi coi la thay LED do (loc nhieu)
   if (now - irWindowStartMs >= DOCK_IR_WINDOW_MS) {
     irWindowStartMs = now;
     noInterrupts();
-    uint32_t edges = irEdges;
-    irEdges = 0;
+    uint32_t far = irFarPulses, near = irNearPulses;
+    irFarPulses = irNearPulses = 0;
     interrupts();
-    if (edges >= DOCK_IR_MIN_EDGES) irLastSeenMs = now ? now : 1;
+    if (far  >= DOCK_IR_MIN_EDGES) irFarLastMs  = now ? now : 1;
+    if (near >= DOCK_IR_MIN_EDGES) irNearLastMs = now ? now : 1;
   }
+  irFar  = irFarLastMs  != 0 && now - irFarLastMs  < DOCK_IR_HOLD_MS;
+  irNear = irNearLastMs != 0 && now - irNearLastMs < DOCK_IR_HOLD_MS;
 
-  irSeen = irLastSeenMs != 0 && now - irLastSeenMs < DOCK_IR_HOLD_MS;
-  if (irSeen != irSeenLogged) {
-    irSeenLogged = irSeen;
-    Serial.println(irSeen ? "[SENSOR] Thay den IR dock" : "[SENSOR] Mat den IR dock");
+  if (irFar != irFarLogged) {
+    irFarLogged = irFar;
+    Serial.println(irFar ? "[SENSOR] Thay LED XA cua dock" : "[SENSOR] Mat LED XA cua dock");
+  }
+  if (irNear != irNearLogged) {
+    irNearLogged = irNear;
+    Serial.println(irNear ? "[SENSOR] Thay LED GAN cua dock (dock o sat phia truoc)"
+                          : "[SENSOR] Mat LED GAN cua dock");
   }
 }
 
@@ -113,7 +130,7 @@ void sensorsInit() {
 
   // VS1838B co ngo ra open-collector + tro keo len noi; them keo len trong cho chac
   pinMode(PIN_IR_DOCK, INPUT_PULLUP);
-  attachInterrupt(digitalPinToInterrupt(PIN_IR_DOCK), onIrEdge, FALLING);
+  attachInterrupt(digitalPinToInterrupt(PIN_IR_DOCK), onIrFall, FALLING);
 }
 
 void sensorsUpdate() {
@@ -149,5 +166,9 @@ const CliffState& sensorsCliff() {
 }
 
 bool sensorsDockIr() {
-  return irSeen;
+  return irFar || irNear;
+}
+
+bool sensorsDockNear() {
+  return irNear;
 }

@@ -32,6 +32,8 @@ uint8_t obstacleIdx = 0;
 uint32_t dockGraceUntilMs = 0;
 // Tong thoi gian tim lien tuc (reset khi thay IR)
 uint32_t dockSearchStartMs = 0;
+// Lan cuoi thay LED GAN. Nho trong 2 s vi sat dock tin hieu LED GAN hay chap chon.
+uint32_t dockNearMs = 0;
 
 void setState(NavState s) {
   if (s == state) return;
@@ -91,7 +93,7 @@ void startSearch(uint32_t now) {
 }
 
 // Dung chung cho AUTO (hut bui) va DOCK (ve dock): cung logic tranh vat can / chong roi
-void updateAuto(const Distances& d, bool cliff, bool ir, uint32_t now) {
+void updateAuto(const Distances& d, bool cliff, bool ir, bool irNear, uint32_t now) {
   if (cliff) lastCliffMs = now;
   bool docking = mode == MODE_DOCK;
   if (docking && ir) dockSearchStartMs = 0;
@@ -122,16 +124,26 @@ void updateAuto(const Distances& d, bool cliff, bool ir, uint32_t now) {
       bool blockedC = d.center < DIST_STOP_CENTER;
       bool blockedL = d.left < DIST_STOP_SIDE;
       bool blockedR = d.right < DIST_STOP_SIDE;
+      // LED GAN (phat yeu) chi nhan duoc khi o sat dock -> vat can phia truoc chinh la dock
+      if (docking && irNear) dockNearMs = now ? now : 1;
+      bool atDock = docking && dockNearMs != 0 && now - dockNearMs < 2000;
+
+      if (atDock && (blockedC || blockedL || blockedR)) { 
+        Serial.println("[NAV] Thay LED GAN + vat can -> DA TOI DOCK");
+        navStop();
+        return;
+      }
 
       if (blockedC || blockedL || blockedR) {
         motorBrake();
         cliffEvent = false;
         turnDir = chooseTurn(d, blockedL, blockedR);
         escapeAfterBackup = registerObstacle(now);
-        Serial.printf("[NAV] Vat can L=%.0f C=%.0f R=%.0f -> quay %s%s\n",
+        Serial.printf("[NAV] Vat can L=%.0f C=%.0f R=%.0f -> quay %s%s%s\n",
                       d.left, d.center, d.right,
                       turnDir == TURN_LEFT ? "TRAI" : "PHAI",
-                      escapeAfterBackup ? " (KET GOC)" : "");
+                      escapeAfterBackup ? " (KET GOC)" : "",
+                      docking ? " (CHUA THAY LED GAN nen ne)" : "");
         turnTargetMs = pickTurnTime();
         setState(NAV_BRAKE);
         break;
@@ -269,11 +281,12 @@ void navUpdate() {
   const Distances& d = sensorsGet();
   bool cliff = sensorsCliff().detected;
   bool ir = sensorsDockIr();
+  bool irNear = sensorsDockNear();
   uint32_t now = millis();
 
   switch (mode) {
     case MODE_AUTO:
-    case MODE_DOCK:   updateAuto(d, cliff, ir, now); break;
+    case MODE_DOCK:   updateAuto(d, cliff, ir, irNear, now); break;
     case MODE_MANUAL: updateManual(d, cliff, now); break;
     case MODE_IDLE:   break;
   }
@@ -293,6 +306,7 @@ void navStartDock() {
   memset(obstacleTimes, 0, sizeof(obstacleTimes));
   dockGraceUntilMs = 0;
   dockSearchStartMs = 0;
+  dockNearMs = 0;
   Serial.println("[NAV] Che do VE DOCK");
   // Thay IR ngay -> di thang luon, khong thi quay tim
   if (sensorsDockIr()) setState(NAV_FORWARD);
@@ -320,7 +334,6 @@ void navManual(ManualCmd cmd, uint32_t timeoutMs) {
 
 RobotMode navGetMode()  { return mode; }
 NavState  navGetState() { return state; }
-
 const char* navStateName(NavState s) {
   switch (s) {
     case NAV_STOPPED: return "STOPPED";
@@ -329,8 +342,7 @@ const char* navStateName(NavState s) {
     case NAV_BACKUP:  return "BACKUP";
     case NAV_TURN:    return "TURN";
     case NAV_ESCAPE:  return "ESCAPE";
-    case NAV_SEARCH:  return "SEARCH";
-  }
+    case NAV_SEARCH:  return "SEARCH";  }
   return "?";
 }
 

@@ -12,5 +12,8 @@ const Distances& sensorsGet();
 // Trang thai cam bien chong roi TCRT5000. Duoc doc moi lan goi sensorsUpdate().
 const CliffState& sensorsCliff();
 
-// true neu mat thu VS1838B dang thay den IR cua dock (da loc nhieu)
+// true neu mat thu VS1838B dang thay den IR cua dock (LED XA hoac LED GAN, da loc nhieu)
 bool sensorsDockIr();
+
+// true neu dang thay LED GAN (phat yeu) cua dock -> dock dang o sat phia truoc robot
+bool sensorsDockNear();

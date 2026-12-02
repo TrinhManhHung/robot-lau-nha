@@ -4,7 +4,8 @@
 //
 // Lenh qua Serial Monitor (115200, gui tung ky tu):
 //   g : bat dau che do AUTO (tu di, tranh vat can)
-//   h : ve dock (tim den IR cua dock bang VS1838B o D16)
+//   h : ve dock (tim den IR cua dock bang VS1838B o D16; thay LED GAN + vat can -> dung)
+//   (Dang AUTO ma pin yeu -> tu ve dock, nguong BATT_LOW_PERCENT trong config.h)
 //   x : dung
 //   w/s/a/d : dieu khien tay tien / lui / trai / phai
 //   i : bat/tat in thong tin cam bien
@@ -67,6 +68,15 @@ static void onRemoteCommand() {
   rtcResumeCount = 0;
 }
 
+// Dang chay AUTO ma pin yeu -> ket thuc task, tu ve dock
+static void checkLowBattery() {
+  if (navGetMode() != MODE_AUTO || !batteryLow()) return;
+  Serial.printf("[BATT] Pin yeu %.2fV (%u%%) -> tu ve dock sac\n", batteryVoltage(), batteryPercent());
+  rtcResumeCount = 0;
+  mqttFinishTask();
+  navStartDock();
+}
+
 static void printDebug() {
   uint32_t now = millis();
   if (!debugEnabled || now - lastDebugMs < DEBUG_INTERVAL_MS) return;
@@ -74,10 +84,10 @@ static void printDebug() {
 
   const Distances& d = sensorsGet();
   const CliffState& c = sensorsCliff();
-  Serial.printf("L=%5.1f C=%5.1f R=%5.1f cm | Roi=%s D0=%d | IR=%s | %s/%s | motor L=%4d R=%4d | Choi %s | Pin %.2fV %u%% | MQTT %s\n",
+  Serial.printf("L=%5.1f C=%5.1f R=%5.1f cm | Roi=%s D0=%d | IR=%s%s | %s/%s | motor L=%4d R=%4d | Choi %s | Pin %.2fV %u%% | MQTT %s\n",
                 d.left, d.center, d.right,
                 c.detected ? "CO" : "--", digitalRead(PIN_CLIFF_DO),
-                sensorsDockIr() ? "CO" : "--",
+                sensorsDockIr() ? "CO" : "--", sensorsDockNear() ? "+GAN" : "",
                 navModeName(navGetMode()), navStateName(navGetState()),
                 motorGetLeft(), motorGetRight(), cleaningIsOn() ? "ON" : "--",
                 batteryVoltage(), batteryPercent(), mqttConnected() ? "OK" : "--");
@@ -133,6 +143,7 @@ void loop() {
 
   sensorsUpdate();
   batteryUpdate();
+  checkLowBattery();
   navUpdate();
   cleaningUpdate();
   motorUpdate();

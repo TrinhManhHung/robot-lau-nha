@@ -346,3 +346,7 @@ void mqttUpdate() {
 bool mqttConnected() {
   return mqtt.connected();
 }
+
+void mqttFinishTask() {
+  finishCurrentTask();
+}
