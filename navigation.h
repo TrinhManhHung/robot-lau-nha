@@ -16,6 +16,3 @@ void navStop();
 void navManual(ManualCmd cmd, uint32_t timeoutMs = 0);
 
 RobotMode navGetMode();
-NavState navGetState();
-const char* navStateName(NavState s);
-const char* navModeName(RobotMode m);

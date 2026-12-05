@@ -5,7 +5,7 @@
 
 namespace {
 
-bool wasConnected = false;
+// Lan cuoi con ket noi / lan cuoi goi WiFi.begin()
 uint32_t lastBeginMs = 0;
 
 }  // namespace
@@ -15,26 +15,18 @@ void wifiInit() {
   WiFi.setAutoReconnect(true);
   WiFi.begin(WIFI_SSID, WIFI_PASSWORD);
   lastBeginMs = millis();
-  Serial.printf("[WIFI] Dang ket noi \"%s\"...\n", WIFI_SSID);
 }
 
 void wifiUpdate() {
-  bool connected = WiFi.status() == WL_CONNECTED;
   uint32_t now = millis();
-
-  if (connected && !wasConnected) {
-    Serial.printf("[WIFI] Da ket noi, IP %s, RSSI %d dBm\n",
-                  WiFi.localIP().toString().c_str(), WiFi.RSSI());
-  } else if (!connected && wasConnected) {
-    Serial.println("[WIFI] Mat ket noi");
+  if (WiFi.status() == WL_CONNECTED) {
     lastBeginMs = now;
+    return;
   }
-  wasConnected = connected;
 
-  // Tu dong ket noi lai cua ESP32 doi khi bi ket -> thu lai thu cong
-  if (!connected && now - lastBeginMs >= WIFI_RETRY_MS) {
+  // Tu dong ket noi lai cua ESP32 doi khi bi ket -> mat ket noi qua WIFI_RETRY_MS thi thu lai thu cong
+  if (now - lastBeginMs >= WIFI_RETRY_MS) {
     lastBeginMs = now;
-    Serial.println("[WIFI] Thu ket noi lai...");
     WiFi.disconnect();
     WiFi.begin(WIFI_SSID, WIFI_PASSWORD);
   }

@@ -9,8 +9,8 @@ void sensorsUpdate();
 // Khoang cach da loc (cm). Khong co echo -> SONAR_MAX_CM.
 const Distances& sensorsGet();
 
-// Trang thai cam bien chong roi TCRT5000. Duoc doc moi lan goi sensorsUpdate().
-const CliffState& sensorsCliff();
+// true neu cam bien chong roi TCRT5000 bao nguy co roi (da loc nhieu)
+bool sensorsCliff();
 
 // true neu mat thu VS1838B dang thay den IR cua dock (LED XA hoac LED GAN, da loc nhieu)
 bool sensorsDockIr();

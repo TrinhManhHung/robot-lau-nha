@@ -49,23 +49,11 @@
 #define MOTOR_PWM_FREQ 1000   // Hz - L298N chay tot o tan so thap
 #define MOTOR_PWM_RES  8      // bit -> duty 0..255
 
-// Dao chieu neu banh quay nguoc so voi mong muon (do dau day)
-#define MOTOR_LEFT_INVERT  false
-#define MOTOR_RIGHT_INVERT false
-
-// Bu lech toc do 2 banh de robot di thang (0.0 .. 1.0)
-#define MOTOR_LEFT_TRIM  1.00f
-#define MOTOR_RIGHT_TRIM 1.00f
-
 // PWM toi thieu de motor bat dau quay (vung chet). Can chinh theo motor thuc te.
 #define MOTOR_MIN_PWM  50
 // "Moi" motor khi khoi dong tu dung yen / doi chieu
 #define MOTOR_KICK_PWM 150
 #define MOTOR_KICK_MS  100
-
-// Tang/giam toc tu tu: moi MOTOR_RAMP_INTERVAL_MS thay doi MOTOR_RAMP_STEP
-#define MOTOR_RAMP_INTERVAL_MS 10
-#define MOTOR_RAMP_STEP        3
 
 // ============================================================
 //  TOC DO (0..255) - chay cham de hut bui
@@ -95,8 +83,6 @@
 // Muc logic tai IN lam relay DONG. Phan lon module relay 1 kenh co opto kich muc THAP (LOW);
 // module co jumper H/L thi theo vi tri jumper. Neu relay bat khi robot dung -> doi gia tri nay.
 #define CLEANING_RELAY_ACTIVE_LEVEL HIGH
-// Cong tac tong: false = relay LUON TAT o moi che do (de test di chuyen / ve dock)
-#define CLEANING_ENABLED     false
 // true: dieu khien tay (MANUAL) cung bat quat + choi; false: chi bat khi chay AUTO
 #define CLEANING_IN_MANUAL   true
 // Bat relay sau khi robot bat dau chay bay nhieu ms (khong de dong khoi dong cung luc voi banh xe)
@@ -139,8 +125,6 @@
 
 #define BATT_CELLS          3
 #define BATT_DIVIDER_RATIO  5.0f    // (30k + 7.5k) / 7.5k
-// He so hieu chinh: do pin bang dong ho, BATT_CALIB = V_dong_ho / V_hien_thi
-#define BATT_CALIB          1.00f
 #define BATT_SAMPLES        16      // so mau ADC lay trung binh moi lan doc
 #define BATT_INTERVAL_MS    200
 #define BATT_FILTER_ALPHA   0.1f    // 0..1, nho hon = muot hon nhung cham hon
@@ -182,8 +166,9 @@
 //  VE DOCK (theo den hong ngoai cua dock)
 // ============================================================
 // Dock co 2 LED IR nhap nhay LUAN PHIEN (xem dock_ir_beacon.ino):
-//   LED XA  (manh): cum ngan ~600 us  -> robot thay tu xa, di theo huong dock
-//   LED GAN (yeu) : cum dai ~1500 us -> chi thay khi sat dock -> vat can phia truoc LA DOCK
+//   LED XA  (manh): 1 cum 600 us moi 1200 us -> robot thay tu xa, di theo huong dock
+//   LED GAN (yeu) : 1 cum 600 us moi 3000 us -> chi thay khi sat dock -> vat can phia truoc LA DOCK
+// Robot phan biet 2 LED bang CHU KY giua 2 cum (xem onIrFall() trong sensors.cpp).
 // Thay LED GAN + gap vat can -> dung lai (khong ne).
 // Nen boc mat thu bang ong (ong hut / vo but den) huong ra truoc de robot chi thay dock khi nhin thang.
 
@@ -209,7 +194,7 @@
 
 #define WIFI_RETRY_MS        10000
 
-#define MQTT_BROKER_IP       "10.1.0.223"
+#define MQTT_BROKER_IP       "10.234.15.135"
 #define MQTT_BROKER_PORT     1883
 #define MQTT_ROBOT_ID        3                  // phai trung id robot trong database backend
 #define MQTT_TOPIC_PREFIX    "robot-vacuum/v1"  // = app.mqtt.topic-prefix cua backend
@@ -230,7 +215,6 @@
 // ============================================================
 
 #define SERIAL_BAUD        115200
-#define DEBUG_INTERVAL_MS  500
 #define AUTO_START_ON_BOOT true    // true: tu chay sau khi bat nguon
 // Che do tu chay khi bat nguon: true = VE DOCK (de test), false = AUTO (hut bui)
 #define BOOT_MODE_DOCK     true
