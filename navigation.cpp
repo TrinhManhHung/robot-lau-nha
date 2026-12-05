@@ -39,7 +39,6 @@ void setState(NavState s) {
   if (s == state) return;
   state = s;
   stateStartMs = millis();
-  Serial.printf("[NAV] -> %s\n", navStateName(s));
 }
 
 // Ghi nhan 1 lan gap vat can, tra ve true neu dang bi ket
@@ -104,10 +103,6 @@ void updateAuto(const Distances& d, bool cliff, bool ir, bool irNear, uint32_t n
     cliffEvent = true;
     turnDir = chooseTurn(d, false, false);
     escapeAfterBackup = registerObstacle(now);
-    Serial.printf("[NAV] Mep roi khi dang %s -> lui, quay %s%s\n",
-                  navStateName(state),
-                  turnDir == TURN_LEFT ? "TRAI" : "PHAI",
-                  escapeAfterBackup ? " (KET GOC)" : "");
     setState(NAV_BRAKE);
     return;
   }
@@ -128,8 +123,7 @@ void updateAuto(const Distances& d, bool cliff, bool ir, bool irNear, uint32_t n
       if (docking && irNear) dockNearMs = now ? now : 1;
       bool atDock = docking && dockNearMs != 0 && now - dockNearMs < 2000;
 
-      if (atDock && (blockedC || blockedL || blockedR)) { 
-        Serial.println("[NAV] Thay LED GAN + vat can -> DA TOI DOCK");
+      if (atDock && (blockedC || blockedL || blockedR)) {
         navStop();
         return;
       }
@@ -139,11 +133,6 @@ void updateAuto(const Distances& d, bool cliff, bool ir, bool irNear, uint32_t n
         cliffEvent = false;
         turnDir = chooseTurn(d, blockedL, blockedR);
         escapeAfterBackup = registerObstacle(now);
-        Serial.printf("[NAV] Vat can L=%.0f C=%.0f R=%.0f -> quay %s%s%s\n",
-                      d.left, d.center, d.right,
-                      turnDir == TURN_LEFT ? "TRAI" : "PHAI",
-                      escapeAfterBackup ? " (KET GOC)" : "",
-                      docking ? " (CHUA THAY LED GAN nen ne)" : "");
         turnTargetMs = pickTurnTime();
         setState(NAV_BRAKE);
         break;
@@ -155,9 +144,6 @@ void updateAuto(const Distances& d, bool cliff, bool ir, bool irNear, uint32_t n
         cliffEvent = false;
         turnDir = random(2) ? TURN_LEFT : TURN_RIGHT;
         turnTargetMs = pickTurnTime();
-        Serial.printf("[NAV] Di thang %d s khong gap gi -> re ngau nhien %s %u ms\n",
-                      AUTO_STRAIGHT_MAX_MS / 1000, turnDir == TURN_LEFT ? "TRAI" : "PHAI",
-                      (unsigned)turnTargetMs);
         setState(NAV_TURN);
         break;
       }
@@ -202,10 +188,6 @@ void updateAuto(const Distances& d, bool cliff, bool ir, bool irNear, uint32_t n
       } else if ((elapsed >= turnTargetMs && frontClear(d)) || elapsed >= TURN_MAX_MS) {
         // Het TURN_MAX_MS ma van chua thoang: NAV_FORWARD se phat hien lai
         // va tiep tuc lui/quay; lap lai nhieu lan se kich hoat ESCAPE.
-        if (!frontClear(d)) {
-          Serial.printf("[NAV] Quay het %d ms van chua thoang L=%.0f C=%.0f R=%.0f\n",
-                        TURN_MAX_MS, d.left, d.center, d.right);
-        }
         finishAvoid(now);
       }
       break;
@@ -223,13 +205,11 @@ void updateAuto(const Distances& d, bool cliff, bool ir, bool irNear, uint32_t n
       if (!docking) { setState(NAV_FORWARD); break; }
       if (ir) {
         motorBrake();
-        Serial.println("[NAV] Thay dock -> di thang");
         dockGraceUntilMs = 0;
         setState(NAV_FORWARD);
         break;
       }
       if (DOCK_SEARCH_TIMEOUT_MS > 0 && now - dockSearchStartMs >= DOCK_SEARCH_TIMEOUT_MS) {
-        Serial.printf("[NAV] Tim %d s khong thay dock -> dung\n", DOCK_SEARCH_TIMEOUT_MS / 1000);
         navStop();
         return;
       }
@@ -245,19 +225,14 @@ void updateManual(const Distances& d, bool cliff, uint32_t now) {
     manualCmd = MANUAL_STOP;
     manualTimeoutMs = 0;
     motorBrake();
-    Serial.println("[NAV] Dieu khien tay: khong nhan lenh MOVE moi -> tu dung");
   }
 
   switch (manualCmd) {
     case MANUAL_FORWARD:
-      if (cliff) {
+      // Phia truoc la mep roi hoac vat can -> dung (van cho lui / quay)
+      if (cliff || d.center < DIST_STOP_CENTER) {
         motorBrake();
         manualCmd = MANUAL_STOP;
-        Serial.println("[NAV] Dieu khien tay: phia truoc la mep roi, da dung (chi cho lui)");
-      } else if (d.center < DIST_STOP_CENTER) {
-        motorBrake();
-        manualCmd = MANUAL_STOP;
-        Serial.println("[NAV] Dieu khien tay: phia truoc co vat can, da dung");
       } else {
         motorSet(SPEED_MANUAL, SPEED_MANUAL);
       }
@@ -279,7 +254,7 @@ void navInit() {
 
 void navUpdate() {
   const Distances& d = sensorsGet();
-  bool cliff = sensorsCliff().detected;
+  bool cliff = sensorsCliff();
   bool ir = sensorsDockIr();
   bool irNear = sensorsDockNear();
   uint32_t now = millis();
@@ -297,7 +272,6 @@ void navStartAuto() {
   cliffEvent = false;
   memset(obstacleTimes, 0, sizeof(obstacleTimes));
   setState(NAV_FORWARD);
-  Serial.println("[NAV] Che do AUTO");
 }
 
 void navStartDock() {
@@ -307,7 +281,6 @@ void navStartDock() {
   dockGraceUntilMs = 0;
   dockSearchStartMs = 0;
   dockNearMs = 0;
-  Serial.println("[NAV] Che do VE DOCK");
   // Thay IR ngay -> di thang luon, khong thi quay tim
   if (sensorsDockIr()) setState(NAV_FORWARD);
   else                 startSearch(millis());
@@ -318,40 +291,16 @@ void navStop() {
   manualCmd = MANUAL_STOP;
   motorBrake();
   setState(NAV_STOPPED);
-  Serial.println("[NAV] Dung");
 }
 
 void navManual(ManualCmd cmd, uint32_t timeoutMs) {
   if (mode != MODE_MANUAL) {
     mode = MODE_MANUAL;
     setState(NAV_STOPPED);
-    Serial.println("[NAV] Che do MANUAL");
   }
   manualCmd = cmd;
   manualCmdMs = millis();
   manualTimeoutMs = cmd == MANUAL_STOP ? 0 : timeoutMs;
 }
 
-RobotMode navGetMode()  { return mode; }
-NavState  navGetState() { return state; }
-const char* navStateName(NavState s) {
-  switch (s) {
-    case NAV_STOPPED: return "STOPPED";
-    case NAV_FORWARD: return "FORWARD";
-    case NAV_BRAKE:   return "BRAKE";
-    case NAV_BACKUP:  return "BACKUP";
-    case NAV_TURN:    return "TURN";
-    case NAV_ESCAPE:  return "ESCAPE";
-    case NAV_SEARCH:  return "SEARCH";  }
-  return "?";
-}
-
-const char* navModeName(RobotMode m) {
-  switch (m) {
-    case MODE_IDLE:   return "IDLE";
-    case MODE_AUTO:   return "AUTO";
-    case MODE_MANUAL: return "MANUAL";
-    case MODE_DOCK:   return "DOCK";
-  }
-  return "?";
-}
+RobotMode navGetMode() { return mode; }

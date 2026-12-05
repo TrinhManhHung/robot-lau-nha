@@ -8,7 +8,5 @@ void mqttInit(void (*onCommand)());
 // Goi lien tuc trong loop()
 void mqttUpdate();
 
-bool mqttConnected();
-
-// Robot tu ket thuc task hien tai (vd: pin yeu phai ve dock) -> bao COMPLETED len backend
+// Ket thuc task hien tai (lenh STOP / ve dock / pin yeu) -> bao COMPLETED len backend
 void mqttFinishTask();

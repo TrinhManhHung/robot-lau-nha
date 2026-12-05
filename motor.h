@@ -3,17 +3,14 @@
 
 void motorInit();
 
-// Dat toc do muc tieu cho 2 banh (-255..255). Toc do thuc te tang/giam tu tu.
+// Dat toc do cho 2 banh (-255..255). Ap dung o lan motorUpdate() ke tiep.
 void motorSet(int left, int right);
 
-// Giam toc tu tu ve 0 (tha troi)
+// Ngat dien motor ve 0 (tha troi)
 void motorStop();
 
 // Dung ngay lap tuc (phanh chu dong) - dung khi gap vat can
 void motorBrake();
 
-// Goi lien tuc trong loop()
+// Goi lien tuc trong loop(): xuat PWM ra L298N (va tat kick sau MOTOR_KICK_MS)
 void motorUpdate();
-
-int motorGetLeft();
-int motorGetRight();

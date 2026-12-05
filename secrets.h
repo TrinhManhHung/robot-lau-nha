@@ -1,5 +1,5 @@
 #pragma once
 
 // Thong tin WiFi - KHONG chia se file nay
-#define WIFI_SSID     "Nerdbox 2.4G"
-#define WIFI_PASSWORD "1234567890"
+#define WIFI_SSID     "HUNG"
+#define WIFI_PASSWORD "12345678"

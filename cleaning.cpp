@@ -18,7 +18,6 @@ void writeRelay(bool on) {
   relayOn = on;
   lastSwitchMs = millis();
   digitalWrite(PIN_CLEANING_RELAY, on ? LEVEL_ON : LEVEL_OFF);
-  Serial.printf("[CLEAN] Quat hut + choi: %s\n", on ? "BAT" : "TAT");
 }
 
 bool shouldClean() {
@@ -60,13 +59,4 @@ void cleaningUpdate() {
   if (now - lastSwitchMs < CLEANING_MIN_OFF_MS) return;
 
   writeRelay(true);
-}
-
-void cleaningForceOff() {
-  wantSinceMs = 0;
-  writeRelay(false);
-}
-
-bool cleaningIsOn() {
-  return relayOn;
 }

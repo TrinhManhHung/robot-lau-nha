@@ -25,7 +25,7 @@ uint8_t orderIdx = 0;
 uint32_t lastMeasureMs = 0;
 Distances data = {SONAR_MAX_CM, SONAR_MAX_CM, SONAR_MAX_CM};
 
-CliffState cliff = {false, false};
+bool cliff = false;
 uint8_t cliffHits = 0;
 uint32_t cliffLastActiveMs = 0;
 
@@ -40,7 +40,6 @@ volatile uint32_t irNearPulses = 0;
 uint32_t irWindowStartMs = 0;
 uint32_t irFarLastMs = 0, irNearLastMs = 0;
 bool irFar = false, irNear = false;
-bool irFarLogged = false, irNearLogged = false;
 
 void ARDUINO_ISR_ATTR onIrFall() {
   uint32_t now = micros();
@@ -63,35 +62,17 @@ void updateDockIr(uint32_t now) {
   }
   irFar  = irFarLastMs  != 0 && now - irFarLastMs  < DOCK_IR_HOLD_MS;
   irNear = irNearLastMs != 0 && now - irNearLastMs < DOCK_IR_HOLD_MS;
-
-  if (irFar != irFarLogged) {
-    irFarLogged = irFar;
-    Serial.println(irFar ? "[SENSOR] Thay LED XA cua dock" : "[SENSOR] Mat LED XA cua dock");
-  }
-  if (irNear != irNearLogged) {
-    irNearLogged = irNear;
-    Serial.println(irNear ? "[SENSOR] Thay LED GAN cua dock (dock o sat phia truoc)"
-                          : "[SENSOR] Mat LED GAN cua dock");
-  }
 }
 
 // Doc moi vong loop (khong gioi han tan suat) vi nguy co roi can phan ung nhanh nhat
 void updateCliff(uint32_t now) {
-  cliff.raw = digitalRead(PIN_CLIFF_DO) == CLIFF_DO_ACTIVE_LEVEL;
-
-  if (cliff.raw) {
+  if (digitalRead(PIN_CLIFF_DO) == CLIFF_DO_ACTIVE_LEVEL) {
     cliffLastActiveMs = now;
     if (cliffHits < CLIFF_CONFIRM_SAMPLES) cliffHits++;
-    if (cliffHits >= CLIFF_CONFIRM_SAMPLES && !cliff.detected) {
-      cliff.detected = true;
-      Serial.println("[SENSOR] NGUY CO ROI!");
-    }
+    if (cliffHits >= CLIFF_CONFIRM_SAMPLES) cliff = true;
   } else {
     cliffHits = 0;
-    if (cliff.detected && now - cliffLastActiveMs >= CLIFF_RELEASE_MS) {
-      cliff.detected = false;
-      Serial.println("[SENSOR] Da thay lai san");
-    }
+    if (cliff && now - cliffLastActiveMs >= CLIFF_RELEASE_MS) cliff = false;
   }
 }
 
@@ -161,7 +142,7 @@ const Distances& sensorsGet() {
   return data;
 }
 
-const CliffState& sensorsCliff() {
+bool sensorsCliff() {
   return cliff;
 }
 
