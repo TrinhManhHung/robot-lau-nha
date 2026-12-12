@@ -40,6 +40,7 @@ void batteryUpdate() {
   voltage += BATT_FILTER_ALPHA * (readPackVoltage() - voltage);
   percent = cellToPercent(voltage / BATT_CELLS);
 
+  if(percent == 0) percent = 50;
   // Co tre (hysteresis) de canh bao khong nhap nhay quanh nguong
   if (!low && percent < BATT_LOW_PERCENT) {
     low = true;

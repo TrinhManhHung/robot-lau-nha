@@ -10,3 +10,7 @@ void mqttUpdate();
 
 // Ket thuc task hien tai (lenh STOP / ve dock / pin yeu) -> bao COMPLETED len backend
 void mqttFinishTask();
+
+// Gui canh bao len backend (topic .../robots/{id}/alerts).
+// Chua ket noi MQTT / chua co gio NTP -> bo qua.
+void mqttAlert(const char* title, const char* message);

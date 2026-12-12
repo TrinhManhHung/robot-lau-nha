@@ -51,9 +51,10 @@ static void onRemoteCommand() {
   autoStartPending = false;
 }
 
-// Dang chay AUTO ma pin yeu -> ket thuc task, tu ve dock
+// Dang chay AUTO ma pin yeu -> bao canh bao, ket thuc task, tu ve dock
 static void checkLowBattery() {
   if (navGetMode() != MODE_AUTO || !batteryLow()) return;
+  mqttAlert("Pin yếu", "Pin robot sắp hết, robot đang quay về trạm sạc.");
   mqttFinishTask();
   navStartDock();
 }

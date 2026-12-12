@@ -194,7 +194,7 @@
 
 #define WIFI_RETRY_MS        10000
 
-#define MQTT_BROKER_IP       "10.234.15.135"
+#define MQTT_BROKER_IP       "172.20.10.10"
 #define MQTT_BROKER_PORT     1883
 #define MQTT_ROBOT_ID        3                  // phai trung id robot trong database backend
 #define MQTT_TOPIC_PREFIX    "robot-vacuum/v1"  // = app.mqtt.topic-prefix cua backend
@@ -215,7 +215,7 @@
 // ============================================================
 
 #define SERIAL_BAUD        115200
-#define AUTO_START_ON_BOOT true    // true: tu chay sau khi bat nguon
+#define AUTO_START_ON_BOOT false    // true: tu chay sau khi bat nguon
 // Che do tu chay khi bat nguon: true = VE DOCK (de test), false = AUTO (hut bui)
 #define BOOT_MODE_DOCK     true
 #define AUTO_START_DELAY_MS 3000

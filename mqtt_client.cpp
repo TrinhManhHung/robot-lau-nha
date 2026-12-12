@@ -319,3 +319,19 @@ void mqttFinishTask() {
   // Ghi lai thoi diem dung that; chua co gio thi lay luc gui duoc
   if (!formatNow(pendingFinishedAt, sizeof(pendingFinishedAt))) pendingFinishedAt[0] = '\0';
 }
+
+void mqttAlert(const char* title, const char* message) {
+  char sentAt[32];
+  if (!mqtt.connected() || !formatNow(sentAt, sizeof(sentAt))) return;
+
+  JsonDocument doc;
+  doc["title"] = title;
+  doc["message"] = message;
+  doc["sendAt"] = sentAt;   // backend (MqttAlertDTO) dat ten truong la "sendAt"
+
+  char buf[384];
+  size_t n = serializeJson(doc, buf, sizeof(buf));
+  // Backend tu choi ban tin retained -> retained = false
+  mqtt.publish(robotTopic("alerts").c_str(), (const uint8_t*)buf, n, false);
+  Serial.printf("[ALERT] %s: %s\n", title, message);
+}

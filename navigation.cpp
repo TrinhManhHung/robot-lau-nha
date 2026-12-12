@@ -2,6 +2,7 @@
 #include "config.h"
 #include "motor.h"
 #include "sensors.h"
+#include "mqtt_client.h"
 
 namespace {
 
@@ -49,6 +50,12 @@ bool registerObstacle(uint32_t now) {
   uint32_t oldest = obstacleTimes[obstacleIdx];
   if (oldest != 0 && now - oldest < STUCK_WINDOW_MS) {
     memset(obstacleTimes, 0, sizeof(obstacleTimes));
+    // Bao canh bao toi da 1 lan / phut de khong gui lien tuc
+    static uint32_t lastStuckAlertMs = 0;
+    if (lastStuckAlertMs == 0 || now - lastStuckAlertMs > 60000) {
+      lastStuckAlertMs = now ? now : 1;
+      mqttAlert("Robot bị kẹt", "Robot gặp vật cản liên tục, vui lòng kiểm tra.");
+    }
     return true;
   }
   return false;
@@ -210,13 +217,14 @@ void updateAuto(const Distances& d, bool cliff, bool ir, bool irNear, uint32_t n
         break;
       }
       if (DOCK_SEARCH_TIMEOUT_MS > 0 && now - dockSearchStartMs >= DOCK_SEARCH_TIMEOUT_MS) {
+        mqttAlert("Không tìm thấy trạm sạc", "Robot không thấy tín hiệu trạm sạc và đã dừng lại.");
         navStop();
         return;
       }
       // Quay trai lien tuc, cham deu (chi kick 1 lan luc bat dau quay)
       motorSet(-SPEED_SEARCH, SPEED_SEARCH);
       break;
-    }
+    }  
   }
 }
 
