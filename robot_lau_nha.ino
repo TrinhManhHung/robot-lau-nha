@@ -10,7 +10,7 @@
 //   x : dung
 //   w/s/a/d : dieu khien tay tien / lui / trai / phai
 //
-// Dieu khien tu xa qua MQTT (backend): xem mqtt_client.cpp, cau hinh trong config.h / secrets.h
+// Dieu khien tu xa qua MQTT (backend): xem mqtt_client.cpp, cau hinh trong config.h
 
 #include "config.h"
 #include "types.h"

@@ -189,7 +189,7 @@
 #define CLEANING_IN_DOCK      false
 
 // ============================================================
-//  WIFI / MQTT (backend) - SSID/mat khau WiFi nam trong secrets.h
+//  WIFI / MQTT (backend) - WiFi cau hinh qua WiFiManager
 // ============================================================
 
 #define WIFI_RETRY_MS        10000

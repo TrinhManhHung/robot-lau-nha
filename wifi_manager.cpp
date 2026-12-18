@@ -1,35 +1,36 @@
 #include "wifi_manager.h"
 #include <WiFi.h>
+#include <WiFiManager.h>   // thu vien "WiFiManager" (tzapu)
 #include "config.h"
-#include "secrets.h"
 
 namespace {
-
-// Lan cuoi con ket noi / lan cuoi goi WiFi.begin()
 uint32_t lastBeginMs = 0;
-
-}  // namespace
+}
 
 void wifiInit() {
   WiFi.mode(WIFI_STA);
   WiFi.setAutoReconnect(true);
-  WiFi.begin(WIFI_SSID, WIFI_PASSWORD);
+
+  WiFiManager wm;
+  wm.setConnectTimeout(15);       // cho toi da 15s de vao WiFi cu (neu co)
+  // Tu doc WiFi da luu; neu chua co / ket noi that bai -> phat AP de dien thoai vao setting
+  wm.autoConnect("RobotLauNha-Setup", "12345678");
+
   lastBeginMs = millis();
 }
 
 void wifiUpdate() {
-  uint32_t now = millis();
-  if (WiFi.status() == WL_CONNECTED) {
-    lastBeginMs = now;
-    return;
-  }
+    uint32_t now = millis();
 
-  // Tu dong ket noi lai cua ESP32 doi khi bi ket -> mat ket noi qua WIFI_RETRY_MS thi thu lai thu cong
-  if (now - lastBeginMs >= WIFI_RETRY_MS) {
-    lastBeginMs = now;
-    WiFi.disconnect();
-    WiFi.begin(WIFI_SSID, WIFI_PASSWORD);
-  }
+    if (WiFi.status() == WL_CONNECTED) {
+        lastBeginMs = now;
+        return;
+    }
+
+    if (now - lastBeginMs >= WIFI_RETRY_MS) {
+        lastBeginMs = now;
+        WiFi.reconnect();
+    }
 }
 
 bool wifiConnected() {
