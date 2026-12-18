@@ -61,13 +61,13 @@
 
 // Neu motor khong quay noi -> tang MOTOR_MIN_PWM; muon cham hon -> giam SPEED_CRUISE
 // (gia tri nho hon MOTOR_MIN_PWM se tu dong duoc nang len MOTOR_MIN_PWM)
-#define SPEED_CRUISE   58   // chay thang binh thuong (cham de hut bui)
-#define SPEED_SLOW     50   // khi phia truoc co vat can o gan
+#define SPEED_CRUISE   70   // chay thang binh thuong (cham de hut bui)
+#define SPEED_SLOW     60   // khi phia truoc co vat can o gan
 // Lui/quay chi dien ra ngan khi tranh vat can -> can luc manh hon di thang
 // (quay tai cho banh bi truot ngang nen ton luc nhat)
 #define SPEED_TURN     60   // quay tai cho
 #define SPEED_BACK     50   // lui
-#define SPEED_MANUAL   58   // dieu khien tay
+#define SPEED_MANUAL   70   // dieu khien tay
 
 #define STEER_FACTOR  0.85f // banh phia trong khi lach tranh tuong
 
@@ -180,7 +180,7 @@
 
 // Tim dock: quay tai cho LIEN TUC voi toc do nay (cham hon SPEED_TURN de khong quay lo dock).
 // Robot khong quay noi -> tang len; quay nhanh qua, hay quay lo dock -> giam (toi thieu = MOTOR_MIN_PWM)
-#define SPEED_SEARCH          55
+#define SPEED_SEARCH          65
 // Tim qua lau khong thay -> dung han (0 = tim mai mai)
 #define DOCK_SEARCH_TIMEOUT_MS 60000
 // Sau khi ne vat can, di thang them bay nhieu ms (du mat tin hieu) de vuot qua vat can roi moi tim lai
