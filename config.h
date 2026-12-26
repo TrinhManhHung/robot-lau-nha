@@ -219,3 +219,4 @@
 // Che do tu chay khi bat nguon: true = VE DOCK (de test), false = AUTO (hut bui)
 #define BOOT_MODE_DOCK     true
 #define AUTO_START_DELAY_MS 3000
+#define MOTOR_REVERSE_BRAKE_MS 200
